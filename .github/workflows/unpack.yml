@@ -1,0 +1,22 @@
+name: Unpack uploaded source
+on:
+  push:
+    paths: ['erp-src.zip', '.github/workflows/unpack.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack erp-src.zip into the repository
+        run: |
+          test -f erp-src.zip || { echo "Nothing to unpack"; exit 0; }
+          unzip -o erp-src.zip -d .
+          git rm -q --cached erp-src.zip && rm erp-src.zip
+          git config user.name "Mindnetik"
+          git config user.email "dev@mindnetik.com"
+          git add -A
+          git commit -m "Mindnetik Construction ERP: full-stack portal (BOQ, approvals, procurement, site, billing, sales, accounts, HR) and latest demo"
+          git push
