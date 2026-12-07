@@ -1,0 +1,24 @@
+name: Set up database
+on:
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: 'Load demo data (wipes existing data)'
+        type: boolean
+        default: true
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      DIRECT_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Create or update tables
+        run: npx drizzle-kit push --force
+      - name: Load demo data
+        if: ${{ inputs.seed }}
+        run: npx tsx db/seed.ts
