@@ -69,6 +69,7 @@ header{gap:12px;padding:8px 20px;min-height:58px}.co{font-weight:600;white-space
 .ci{display:flex;gap:14px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--ln);padding-top:16px;margin-top:4px}
 .cf{position:relative;height:230px}.cf svg{position:absolute;inset:0;width:100%;height:100%}
 .ham{display:none}
+.tl{display:flex;flex-wrap:wrap;gap:0 12px}.tli{flex:1;min-width:150px;border-top:3px solid var(--ln);padding:9px 6px 4px 0;display:grid;gap:3px;font-size:12.5px;align-content:start}.tli.done{border-color:#1d6e38}.tli.cur{border-color:var(--ac)}.tli.ret{border-color:#d64535}.tli em{font-size:12px}
 .tabs{display:flex;gap:2px;border-bottom:1px solid var(--ln);margin:0 0 16px;overflow-x:auto}.tabs button{border:0;border-radius:0;background:none;padding:10px 14px;color:var(--mu);border-bottom:2px solid transparent;white-space:nowrap}.tabs button.on{color:var(--ac);border-bottom-color:var(--ac);font-weight:600}
 .lk{border:0;background:none;color:var(--ac);padding:0;text-decoration:underline dotted;text-underline-offset:3px}
 tr.dv td{background:var(--acb);color:var(--ac);font-weight:700;font-size:12px}tr.sd td{color:var(--mu);font-size:12.5px;font-style:italic}
@@ -139,7 +140,12 @@ sTO(l('L4'),[['Footings F1',24,2.6,2.6,1.9],['Footings F2',18,3.2,3.2,1.9],['Gra
 sTO(l('L8'),[['Footings F1',24,2.6,2.6,.6],['Footings F2',18,3.2,3.2,.7],['Grade beams',1,640,.4,.6],['Lift pit raft',1,6.5,4.2,.45]]);
 L.budget=tot(L).sub*.88;
 L.audit=[{t:'02 Dec, 12:20',u:'Estimator',a:'Quantities imported from drawing set DS-04'},{t:'28 Nov, 09:45',u:'Estimator',a:'BOQ created from standard template'}];
-P={A,L};S={pid:'A',role:'Estimator'}}
+const Gp=mkP('G','Greenview Residency (G+11)','Mirpur DOHS, Dhaka',1.1,false);Gp.status='Under Review';Gp.stage='Finance Controller';Gp.appr=['Project Manager'];Gp.budget=tot(Gp).sub*1.03;
+Gp.audit=[{t:'30 Nov, 15:20',u:'Project Manager',a:'BOQ approved by Project Manager'},{t:'28 Nov, 11:05',u:'Estimator',a:'BOQ submitted for approval'}];
+A.subs=[{no:'BQS-2026-001',rev:'Rev A',date:'05 Mar 2026',ts:Date.UTC(2026,2,5,5),by:'Rumana Sultana',value:tot(A).sub,status:'Approved',steps:[{role:'Project Manager',who:'Tahsin Ahmed',status:'Approved',date:'08 Mar 2026',cmt:'Quantities checked against drawing set DS-02.'},{role:'Finance Controller',who:'Nadia Islam',status:'Approved',date:'12 Mar 2026',cmt:'Within budget. Approved.'}]}];
+L.subs=[{no:'BQS-2026-004',rev:'Draft 1',date:'25 Nov 2026',ts:Date.UTC(2026,10,25,5),by:'Rumana Sultana',value:tot(L).sub*.97,status:'Returned',steps:[{role:'Project Manager',who:'Tahsin Ahmed',status:'Returned',date:'27 Nov 2026',cmt:'Slab rate 3.04 is far above the library rate and roof waterproofing has no rate. Fix and resubmit.'},{role:'Finance Controller',who:'Nadia Islam',status:'Not reached',date:'',cmt:''}]}];
+Gp.subs=[{no:'BQS-2026-006',rev:'Draft 1',date:'28 Nov 2026',ts:Date.UTC(2026,10,28,5),by:'Rumana Sultana',value:tot(Gp).sub,status:'Under Review',steps:[{role:'Project Manager',who:'Tahsin Ahmed',status:'Approved',date:'30 Nov 2026',cmt:'Scope complete. Forwarded to Finance.'},{role:'Finance Controller',who:'Nadia Islam',status:'Pending',date:'',since:Date.UTC(2026,10,30,9),cmt:''}]}];
+P={A,L,G:Gp};S={pid:'A',role:'Estimator'}}
 init();
 const cur=()=>P[S.pid];
 const ST={Approved:'ok',Verified:'ok',Ordered:'ok',Certified:'ok',Active:'ok',Paid:'ok',Present:'ok',Rejected:'er',Blocked:'er',Error:'er',Overdue:'er',Absent:'er','Under Review':'in',Submitted:'in',Pending:'wa',Draft:'',Warning:'wa',Info:'in',Leave:'wa'};
@@ -171,7 +177,7 @@ return head('Good to see you','Here is how '+esc(p.name)+' looks today.')+kpi([[
 <div><div class="card"><h3>Waiting for you (${q.length})</h3>${q.length?q.map(x=>`<div class="row" style="margin-bottom:6px"><a href="#${x[2]}" style="color:var(--ac)">${x[0]}</a><span class="sp"></span><span class="mu">${x[1]}</span></div>`).join(''):'<div class="mu">Nothing waiting for '+S.role+'.</div>'}</div>
 <div class="card"><h3>Alerts</h3>${al.length?al.slice(0,8).map(a=>`<div style="margin-bottom:6px">${bd(a[0])} ${esc(a[1])}</div>`).join(''):'<div class="mu">No alerts.</div>'}</div></div></div>`};
 
-function queue(){const q=[];Object.values(P).forEach(p=>{if(p.status=='Under Review'&&(p.stage==S.role||S.role=='Admin'))q.push([`Approve BOQ, ${p.name}`,cr(tot(p).sub),'boq']);
+function queue(){const q=[];Object.values(P).forEach(p=>{if(p.status=='Under Review'&&(p.stage==S.role||S.role=='Admin'))q.push([`Approve BOQ, ${p.name}`,cr(tot(p).sub),'boqap']);
 p.cos.filter(c=>c.status=='Under Review').forEach(c=>role('Project Manager')&&q.push([`${c.no}, ${p.name}`,'Change order','changes']));
 p.reqs.filter(r=>r.status=='Pending').forEach(r=>role('Project Manager','Procurement Officer')&&q.push([`${r.no}, ${p.name}`,'Requisition','requisitions']));
 p.mb.filter(m=>m.status=='Submitted').forEach(m=>role('Project Manager')&&q.push([`${m.no}, ${p.name}`,'Measurement','site']))});return q}
@@ -306,7 +312,7 @@ if(a=='csv'){const r=[['Item','Description','Unit','Quantity','Rate','Amount'],.
 render()}
 
 Object.assign(ST,{New:'in',Contacted:'','Site visit':'wa',Negotiation:'wa',Won:'ok',Lost:'er',Received:'ok','Part received':'wa',Ordered:'in',Unpaid:'wa','On hold':'wa',Available:'in',Sold:'ok',Booked:'wa',Landowner:'',Cleared:'ok',Low:'er',OK:'ok'});
-NAV[4][1].push(['vpay','Vendor payments']);
+NAV[4][1].push(['vpay','Vendor payments']);NAV[1][1].splice(2,0,['boqap','BOQ submissions']);
 G.vpay=['Vendor payments','Payments made to vendors after VAT and AIT deduction.',[],[]];
 function gen(){let s=20261204;const R=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const pk=a=>a[Math.floor(R()*a.length)],ri=(a,b)=>a+Math.floor(R()*(b-a+1));
@@ -356,7 +362,7 @@ O.prices=[['Aurora Heights','Tk 8,500','Tk 100 per floor','Tk 6,00,000','01 Jul 
 const lab=[];for(let k=5;k>=0;k--)lab.push(new Date(2026,10-k,1).toLocaleDateString('en-GB',{month:'short'}));M.lab=lab;M.cfI=cfI.map(x=>Math.round(x/1e5));M.cfO=cfO.map(x=>Math.round(x/1e5));
 return{O,M}}
 const GC={leads:['Lead','Name','Source','Interest','Agent','Date','Status'],followups:['Date','Lead','Agent','Type','Note'],units:['Unit','Project','Floor','Size (sft)','#Price','Status'],customers:['ID','Name','Project','Unit','#Agreed price','Status'],collections:['Due date','Customer','Instalment','#Amount','Status'],cheques:['Cheque no.','Bank','Customer','Date','#Amount','Status'],pos:['PO','Date','Vendor','Project','Item and quantity','#Value','Status'],grn:['GRN','Date','PO','Item','#Quantity','Status'],stock:['Item','Unit','#Received','#Issued','#In stock','Status'],vendors:['Vendor','Category','Phone','#Payable','Status'],vbills:['Bill','Date','Vendor','PO','#Amount','#VAT/AIT deducted','Status'],vpay:['Payment','Date','Vendor','#Amount','Mode','Status'],vouchers:['Voucher','Date','Type','Narration','#Amount','Status'],employees:['ID','Name','Designation','Site','#Salary','Status'],attendance:['Name','Site','In','Out','Status'],payroll:['Name','Designation','#Gross','#Tax and PF','#Net','Status'],coa:['Code','Account','Group','#Balance'],tb:['Account','#Debit','#Credit']};
-let GM;const KEY='mnk-erp-v2';
+let GM;const KEY='mnk-erp-v3';
 function applyGen(){const g=gen();GM=g.M;Object.entries(g.O).forEach(([k,r])=>{if(GC[k])G[k][2]=GC[k];G[k][3].splice(0,G[k][3].length,...r)})}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({P,S,R:Object.fromEntries(Object.entries(G).map(([k,v])=>[k,v[3]]))}))}catch(e){}}
 function load(){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(!j)return;P=j.P;S=j.S;Object.entries(j.R).forEach(([k,r])=>G[k]&&G[k][3].splice(0,G[k][3].length,...r))}catch(e){}}
@@ -395,8 +401,22 @@ $('#pgs').innerHTML=Object.values(CRUMB).map(c=>`<option value="${c[1]}">`).join
 $('#gsi').innerHTML=ic('search',15);$('#bell').innerHTML=ic('bell',18)+`<span id="bc">${qn||''}</span>`;$('#lo').innerHTML=ic('out',17);
 $('#av').textContent=ini(WHO[S.role]);$('#who').innerHTML=`<b>${WHO[S.role]}</b><span>${S.role}</span>`;
 $('#view').innerHTML=f();if(v=='dash')setTimeout(drawCF,0);save()}
-const DIVS=['A. Preliminaries','B. Civil and structural','B. Civil and structural','B. Civil and structural','B. Civil and structural','C. Architectural finishes','D. Building services'],GFA={A:6850,L:9600};
-const wbs=(p,si,sj,n)=>`${p.code=='A'?'AUR':'LKT'}.${String(si+1).padStart(2,'0')}.${String(sj+1).padStart(2,'0')}.${String(n+1).padStart(3,'0')}`;
+const DIVS=['A. Preliminaries','B. Civil and structural','B. Civil and structural','B. Civil and structural','B. Civil and structural','C. Architectural finishes','D. Building services'],GFA={A:6850,L:9600,G:8400};
+const DAY=864e5,lastSub=p=>(p.subs||[]).slice(-1)[0],dd=()=>new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+const rule=v=>v<=5e7?'up to Tk 5 Cr: Project Manager only':v<=2e8?'Tk 5–20 Cr: Project Manager, then Finance Controller':'above Tk 20 Cr: Project Manager, Finance Controller, then Director';
+const wait=s=>{const st=s.steps.find(x=>x.status=='Pending');return st?Math.max(0,Math.floor((Date.now()-st.since)/DAY)):null};
+function tline(s){return`<div class="tl"><div class="tli done"><b>Submitted</b><span>${esc(s.by)}, Estimator</span><span class="mu">${s.date}</span></div>${s.steps.map(x=>{const c={Approved:'done',Pending:'cur',Returned:'ret'}[x.status]||'',w=x.status=='Pending'?Math.max(0,Math.floor((Date.now()-x.since)/DAY)):0;return`<div class="tli ${c}"><b>${x.role}</b><span>${esc(x.who)}</span><span>${bd(x.status)} <span class="mu">${x.date||(x.status=='Pending'?`waiting ${w} day${w==1?'':'s'}`:'')}</span></span>${x.status=='Pending'&&w>2?'<span><span class="b er">Overdue · 2-day limit</span></span>':''}${x.cmt?`<em class="mu">“${esc(x.cmt)}”</em>`:''}</div>`}).join('')}<div class="tli ${s.status=='Approved'?'done':''}"><b>Locked baseline</b><span>${s.status=='Approved'?s.rev:'—'}</span></div></div>`}
+function subDetail(p,s){const st=s.steps.find(x=>x.status=='Pending'),can=st&&(st.role==S.role||S.role=='Admin');return`<div class="card"><div class="row"><h3 style="margin:0">${s.no} · ${esc(p.name)}</h3><span class="sp"></span>${bd(s.status)}</div><div class="mu" style="margin-bottom:14px">${s.rev} · ${cr(s.value)} · approval rule ${rule(s.value)}</div>${tline(s)}<div class="row" style="margin:16px 0 0"><button data-a="pj" data-v="${p.code}">Open BOQ</button><span class="sp"></span>${st?(can?`<button data-a="srej" data-v="${p.code}">Return to estimator</button><button class="p" data-a="sapp" data-v="${p.code}">Approve as ${st.role}</button>`:`<span class="mu">Only ${esc(st.who)} (${st.role}) can act on this. Switch role at the top right to demo.</span>`):''}</div></div>`}
+function subCard(p,t){const s=lastSub(p);if(p.status=='Draft'){const r=s&&s.status=='Returned'&&s.steps.find(x=>x.status=='Returned');return`<div class="card"><div class="row" style="margin:0"><b>Not submitted</b><span class="mu">On submit (${cr(t.sub)}, rule ${rule(t.sub)}) it goes to ${chain(p).map(r=>`${esc(WHO[r])} (${r})`).join(' → ')}</span><span class="sp"></span><a href="#boqap" style="color:var(--ac)">All submissions</a></div>${r?`<div class="note wa" style="margin:12px 0 0"><b>${s.no}</b> was returned by ${esc(r.who)} (${r.role}) on ${r.date}: “${esc(r.cmt)}”</div>`:''}</div>`}
+return s?`<div class="card"><div class="row"><b>${s.no}</b><span class="mu">submitted by ${esc(s.by)} on ${s.date} · ${cr(s.value)}</span><span class="sp"></span><a href="#boqap" style="color:var(--ac)">All submissions</a></div>${tline(s)}</div>`:''}
+V.boqap=()=>{const Ls=Object.values(P).flatMap(p=>(p.subs||[]).map(s=>({p,s}))).sort((a,b)=>b.s.ts-a.s.ts),sel=Ls.find(x=>x.s.no==S.sub)||Ls.find(x=>x.s.status=='Under Review')||Ls[0],pend=Ls.filter(x=>x.s.status=='Under Review'),ap=Ls.filter(x=>x.s.status=='Approved'),rt=Ls.filter(x=>x.s.status=='Returned'),avg=ap.length?(ap.reduce((a,x)=>a+(Date.parse(x.s.steps.slice(-1)[0].date)-x.s.ts)/DAY,0)/ap.length).toFixed(1)+' days':'—';
+return head('BOQ submissions','Every BOQ sent for approval: who submitted it, who has it now, and how long it has waited.')+kpi([['Waiting for approval',String(pend.length),pend.some(x=>wait(x.s)>2)?'Some are overdue':'All within 2 days'],['Approved',String(ap.length),'Locked as baselines'],['Returned for changes',String(rt.length),'Sent back to estimator'],['Average time to approve',avg,'Submission to final approval']])+(sel?subDetail(sel.p,sel.s):'')+
+tbl(['Submission','Project','BOQ','#Value','Submitted by','Submitted on','With now','Waiting','Status',''],Ls.map(({p,s})=>{const st=s.steps.find(x=>x.status=='Pending'),w=wait(s);return[s.no,esc(p.name),s.rev,cr(s.value),esc(s.by),s.date,st?`<b>${esc(st.who)}</b><div class="mu" style="font-size:12px">${st.role}</div>`:'—',w==null?'—':`${w} day${w==1?'':'s'} ${w>2?bd('Overdue'):''}`,bd(s.status),`<button data-a="sv" data-v="${s.no}">View</button>`]}))};
+function subHook(a,v,p){
+if(a=='submit'){const was=p.status;act(a,v);if(was=='Draft'&&p.status=='Under Review'){const all=Object.values(P).flatMap(x=>x.subs||[]),n=Math.max(0,...all.map(s=>+s.no.slice(-3)))+1;p.subs=p.subs||[];p.subs.push({no:'BQS-2026-'+String(n).padStart(3,'0'),rev:'Draft '+(p.subs.length+1),date:dd(),ts:Date.now(),by:WHO[S.role],value:tot(p).sub,status:'Under Review',steps:chain(p).map((r,i)=>({role:r,who:WHO[r]||r,status:i?'Waiting':'Pending',date:'',since:i?0:Date.now(),cmt:''}))});render()}return}
+if(a=='approve'){const s=lastSub(p),k=p.appr.length;act(a,v);if(s&&s.status=='Under Review'){const st=s.steps[k];if(st){st.status='Approved';st.date=dd();if(S.role=='Admin')st.who='Demo Admin, on behalf'}const nx=s.steps[k+1];if(nx){nx.status='Pending';nx.since=Date.now()}if(p.status=='Approved'){s.status='Approved';s.rev=p.rev}render()}return}
+if(a=='reject2'){const s=lastSub(p),k=p.appr.length,c=$('#rj').value;act(a,v);if(s&&s.status=='Under Review'){const st=s.steps[k];if(st){st.status='Returned';st.date=dd();st.cmt=c}s.steps.slice(k+1).forEach(x=>x.status='Not reached');s.status='Returned'}render()}}
+const wbs=(p,si,sj,n)=>`${{A:'AUR',L:'LKT',G:'GRV'}[p.code]||p.code}.${String(si+1).padStart(2,'0')}.${String(sj+1).padStart(2,'0')}.${String(n+1).padStart(3,'0')}`;
 const mw=i=>i.m*(1+((i.w||0)+(i.ll||0))/100);
 function res(p){const r={Material:0,'Wastage and carriage':0,Labour:0,Equipment:0,Subcontract:0};items(p).forEach(i=>{r.Material+=i.qty*i.m;r['Wastage and carriage']+=i.qty*(mw(i)-i.m);r.Labour+=i.qty*i.l;r.Equipment+=i.qty*i.e;r.Subcontract+=i.qty*(i.sc||0)});return r}
 const mv=x=>x===''||x==null?1:+x,rq=r=>mv(r.n)*mv(r.l)*mv(r.w)*mv(r.h);
@@ -430,9 +450,13 @@ body=`<div class="card doc"><div class="row" style="align-items:flex-start"><div
 <h3 style="margin-top:24px">Abstract of quantities</h3><div style="overflow:auto"><table><thead><tr><th>Work or material</th><th class="n">Quantity</th><th>Unit</th><th class="n">Per m² of floor</th></tr></thead><tbody>${AQ.map(a=>`<tr><td>${a[0]}</td><td class="n">${nm(a[1])}</td><td>${a[2]}</td><td class="n">${(a[1]/g).toFixed(3)}</td></tr>`).join('')}</tbody></table></div>
 <div class="row" style="margin:34px 0 0;gap:30px">${['Prepared by · Estimator','Checked by · Project Manager','Approved by · Finance Controller'].map(x=>`<div style="flex:1;min-width:150px;border-top:1px solid var(--ink);padding-top:6px;font-size:12px" class="mu">${x}</div>`).join('')}</div></div>`}
 else body=`<div class="tw"><table><thead><tr><th>Item</th><th>Description</th><th>Unit</th><th class="n">Material</th><th class="n">Wastage %</th><th class="n">Leads and lifts %</th><th class="n">Labour</th><th class="n">Equipment</th><th class="n">Subcontract</th><th class="n">Unit rate</th><th class="n">Contract rate</th></tr></thead><tbody>${its.map(i=>`<tr><td>${i.code}</td><td>${esc(i.desc)}</td><td>${i.unit}</td><td class="n">${nm(i.m)}</td><td class="n">${i.w||0}</td><td class="n">${i.ll||0}</td><td class="n">${nm(i.l)}</td><td class="n">${nm(i.e)}</td><td class="n">${nm(i.sc||0)}</td><td class="n"><b>${nm(rate(i))}</b></td><td class="n">${nm(rate(i)*F(p))}</td></tr>`).join('')}</tbody></table></div><div class="mu" style="font-size:12px">Unit rate = material × (1 + wastage % + leads and lifts %) + labour + equipment + subcontract. Contract rate adds overhead ${p.mk.oh}%, contingency ${p.mk.ct}% and profit ${p.mk.pf}%, compounded.</div>`;
-return head('BOQ and estimation',`${esc(p.name)} · ${p.rev=='Draft'?'':p.rev+' · '}${bd(p.status)}`,ac)+note+`<div class="card"><div class="row" style="margin:0"><span class="mu">Approval path for ${cr(t.sub)}:</span>${steps}</div></div>`+tabs+body};
+return head('BOQ and estimation',`${esc(p.name)} · ${p.rev=='Draft'?'':p.rev+' · '}${bd(p.status)}`,ac)+note+subCard(p,t)+tabs+body};
 function act2(a,v,b){
 if(a=='bt'){S.bt=v;return render()}
+if(['submit','approve','reject2'].includes(a))return subHook(a,v,cur());
+if(a=='sapp'){S.pid=v;return subHook('approve',null,cur())}
+if(a=='srej'){S.pid=v;return act('reject')}
+if(a=='sv'){S.sub=v;render();return scrollTo(0,0)}
 if(a=='to'){const i=it(cur(),v);S.toI=v;S.tmp=JSON.parse(JSON.stringify(i.mr&&i.mr.length?i.mr:[{d:'',n:1,l:'',w:'',h:''}]));return toM()}
 if(a=='toAdd'){S.tmp.push({d:'',n:1,l:'',w:'',h:''});return toM()}
 if(a=='toDel'){S.tmp.splice(+v,1);if(!S.tmp.length)S.tmp.push({d:'',n:1,l:'',w:'',h:''});return toM()}

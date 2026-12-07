@@ -1,0 +1,36 @@
+{
+  "name": "mindnetik-construction-erp",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "db:push": "drizzle-kit push",
+    "db:seed": "tsx db/seed.ts",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy"
+  },
+  "dependencies": {
+    "@opennextjs/cloudflare": "^1.20.20",
+    "bcryptjs": "2.4.3",
+    "dotenv": "^16.4.7",
+    "drizzle-orm": "0.45.4",
+    "exceljs": "4.4.0",
+    "jose": "5.9.6",
+    "next": "15.5.29",
+    "postgres": "3.4.5",
+    "react": "19.1.1",
+    "react-dom": "19.1.1"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "2.4.6",
+    "@types/node": "22.10.2",
+    "@types/react": "19.1.10",
+    "drizzle-kit": "0.31.11",
+    "tsx": "4.19.2",
+    "typescript": "5.7.2",
+    "wrangler": "^4.171.0"
+  }
+}
