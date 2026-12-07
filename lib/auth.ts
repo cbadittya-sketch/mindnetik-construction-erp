@@ -4,7 +4,8 @@ import { SignJWT, jwtVerify } from 'jose';
 import { eq } from 'drizzle-orm';
 import { db, users, projects } from '@/db';
 import { can } from './rbac';
-const key = () => new TextEncoder().encode(process.env.AUTH_SECRET || 'local-dev-secret-change-this-in-production-123');
+// Sessions are signed with AUTH_SECRET, or, if that is not set, with a key derived from the database URL (itself a secret).
+const key = () => new TextEncoder().encode(process.env.AUTH_SECRET || ('session:' + (process.env.DATABASE_URL || 'local-dev')));
 export async function createSession(uid: string) {
   const token = await new SignJWT({ uid }).setProtectedHeader({ alg: 'HS256' }).setExpirationTime('7d').sign(key());
   (await cookies()).set('session', token, { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', path: '/', maxAge: 604800 });
